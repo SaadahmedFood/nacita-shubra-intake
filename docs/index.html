@@ -548,7 +548,6 @@
     }
 
     loadStatus();
-    loadTerms(false); // نجيب الشروط مع فتح الصفحة، عشان أول ضغطة ماتستناش
 
     // ===== language: Arabic / English =====
     var LANG_KEY = 'uberx-lang';
@@ -1126,6 +1125,9 @@
 
     applyLang(savedLang);
     updateSubmit();
+
+    // نجيب الشروط مع فتح الصفحة، عشان أول ضغطة ماتستناش
+    loadTerms(false);
   })();
   </script>
 </body>
