@@ -206,6 +206,34 @@
 
     [hidden] { display: none !important; }
   </style>
+  <style>
+    /* صندوق الشروط: الارتفاع والتمرير والتحكم من غير الاعتماد على Tailwind */
+    #termsScroll {
+      max-height: min(72vh, 640px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-inline-end: .25rem;
+      scroll-behavior: smooth;
+    }
+    @media (min-width: 640px) { #termsScroll { max-height: 480px; } }
+    #termsMsgWrap { text-align: center; padding: 2rem 0; }
+    #termsRetryBtn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      margin-top: .75rem; padding: .65rem 1.15rem; border-radius: .75rem; border: 0;
+      background: #0f8a3f; color: #fff; font-weight: 700; font-size: .9rem;
+      font-family: inherit; cursor: pointer;
+    }
+    #termsDoneWrap { margin-top: .6rem; }
+    #termsDoneBtn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .6rem 1rem; border-radius: .75rem;
+      background: rgba(16,185,129,.12); color: inherit;
+      border: 1px solid rgba(16,185,129,.55);
+      font-weight: 700; font-size: .85rem; font-family: inherit; cursor: pointer;
+    }
+    #termsDoneBtn:hover { background: rgba(16,185,129,.2); }
+  </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-emerald-600 via-nacita-500 to-teal-700 dark:from-[#04140a] dark:via-[#071f11] dark:to-[#04120a] text-slate-800 dark:text-slate-100 flex flex-col items-center justify-start sm:justify-center p-0 sm:p-6 font-sans antialiased selection:bg-nacita-500 selection:text-white">
 
@@ -317,11 +345,12 @@
           <div class="bg-slate-50 dark:bg-[#0a170f] p-3 rounded-2xl border border-slate-200/90 dark:border-emerald-800/60 shadow-inner">
             <p class="terms-lang text-xs font-medium text-slate-500 dark:text-emerald-400/80 mb-2 px-1" id="termsLang" hidden></p>
             
-            <div class="terms-scroll custom-scrollbar h-[55vh] max-h-[420px] overflow-y-auto pe-1 scroll-smooth" id="termsScroll">
+            <div class="terms-scroll custom-scrollbar" id="termsScroll">
               <img id="termsImg" alt="صورة الشروط" class="w-full h-auto rounded-xl mb-3 shadow-sm" hidden>
               <div id="termsText"></div>
               <div class="py-8 text-center" id="termsMsgWrap" hidden>
                 <p class="msg text-sm font-medium text-slate-500 dark:text-slate-400" id="termsMsg"></p>
+                <button type="button" id="termsRetryBtn" hidden><span id="termsRetryText">إعادة المحاولة</span></button>
               </div>
             </div>
 
@@ -331,6 +360,9 @@
                 <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
               </svg>
               <span id="termsHintText">انزل لآخر الشروط عشان تقدر تعلّم على «قرأت الشروط».</span>
+            </div>
+            <div id="termsDoneWrap" hidden>
+              <button type="button" id="termsDoneBtn"><span id="termsDoneText">وصلت لآخر الشروط</span></button>
             </div>
           </div>
         </div>
@@ -516,6 +548,7 @@
     }
 
     loadStatus();
+    loadTerms(false); // نجيب الشروط مع فتح الصفحة، عشان أول ضغطة ماتستناش
 
     // ===== language: Arabic / English =====
     var LANG_KEY = 'uberx-lang';
@@ -537,6 +570,8 @@
         termsLang: 'الشروط مكتوبة بالعربي.',
         termsLoading: 'جارٍ تحميل الشروط…',
         termsFail: 'تعذّر تحميل الشروط. جرّب تحديث الصفحة أو جرّب تاني بعد شوية.',
+        termsRetry: 'إعادة المحاولة',
+        termsDone: 'وصلت لآخر الشروط',
         noteEn: '',
         check: 'قرأت الشروط',
         submit: 'إرسال البيانات', sending: 'جارٍ الإرسال…',
@@ -568,6 +603,8 @@
         termsLang: 'The terms are written in Arabic.',
         termsLoading: 'Loading the terms…',
         termsFail: 'Could not load the terms. Refresh the page or try again in a moment.',
+        termsRetry: 'Try again',
+        termsDone: 'I reached the end of the terms',
         noteEn: 'Comfort is only available when there is already a message in the app. The Arabic wording below is the official one:',
         check: 'I have read the terms',
         submit: 'Submit', sending: 'Sending…',
@@ -633,6 +670,8 @@
       setText('feeAgree', t('feeAgree'));
       setText('feeCancel', t('feeCancel'));
       setText('termsHintText', t('termsHint'));
+      setText('termsRetryText', t('termsRetry'));
+      setText('termsDoneText', t('termsDone'));
       setText('termsLang', t('termsLang'));
       setText('serviceNoteEn', t('noteEn'));
 
@@ -720,6 +759,7 @@
     var feeAgree = document.getElementById('feeAgree');
     var feeCancel = document.getElementById('feeCancel');
 
+    var TERMS_TIMEOUT_MS = 40000;
     var termsLoaded = false;
     var termsLoading = false;
     var sending = false;
@@ -774,7 +814,9 @@
 
     function checkEnd() {
       if (!termsLoaded) return;
-      setAckAllowed(atBottom());
+      var bottom = atBottom();
+      setAckAllowed(bottom);
+      showTermsDone(!bottom);
     }
 
     function renderTerms(res) {
@@ -840,18 +882,33 @@
       termsMsgWrap.hidden = false;
       termsHint.hidden = true;
       setAckAllowed(false);
+      showTermsRetry(true);
+      showTermsDone(false);
     }
 
-    function loadTerms() {
-      if (termsLoaded || termsLoading) return;
+    function showTermsRetry(show) {
+      var b = byId('termsRetryBtn');
+      if (b) b.hidden = !show;
+    }
+
+    function showTermsDone(show) {
+      var w = byId('termsDoneWrap');
+      if (w) w.hidden = !show;
+    }
+
+    function loadTerms(force) {
+      if (termsLoading) return;
+      if (termsLoaded && !force) return;
       termsLoading = true;
       termsMsgKey = 'termsLoading';
       termsMsg.textContent = t('termsLoading');
       termsMsgWrap.hidden = false;
+      showTermsRetry(false);
+      showTermsDone(false);
 
       var done = false;
       var script = document.createElement('script');
-      var timer = setTimeout(function () { finish(false); }, 20000);
+      var timer = setTimeout(function () { finish(false); }, TERMS_TIMEOUT_MS);
 
       function finish(ok) {
         if (done) return;
@@ -859,9 +916,8 @@
         clearTimeout(timer);
         termsLoading = false;
         window.__uberxTerms = null;
-        if (!ok) {
-          failTerms('termsFail');
-        }
+        if (script.parentNode) script.parentNode.removeChild(script);
+        if (!ok) failTerms('termsFail');
       }
 
       window.__uberxTerms = function (res) {
@@ -886,8 +942,18 @@
       termsBox.hidden = !opening;
       setText('termsBtnText', opening ? t('termsHide') : t('termsRead'));
       if (!opening) return;
-      loadTerms();
+      if (!termsLoaded) loadTerms(false);
       if (termsLoaded) checkEnd();
+    });
+
+    byId('termsRetryBtn').addEventListener('click', function () {
+      loadTerms(true);
+    });
+
+    byId('termsDoneBtn').addEventListener('click', function () {
+      setAckAllowed(true);
+      showTermsDone(false);
+      showTermsRetry(false);
     });
 
     var ticking = false;
