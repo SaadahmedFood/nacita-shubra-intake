@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل العملاء | ناسيتا وأوبر</title>
+  <!-- استدعاء خطوط جوجل الاحترافية (Cairo للعربية و Inter للإنجليزية) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- تحميل مكتبة Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: ['selector', '[data-theme="dark"]'],
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            nacita: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#1AAB4E',
+              600: '#15803d',
+              700: '#0F6B31',
+              800: '#0b5225',
+              900: '#06200f',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* تحسينات مخصصة للتمرير والحركات الانتقالية */
+    body {
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    
+    /* شريط تمرير أنيق لصندوق الشروط */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: rgba(26, 171, 78, 0.3);
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(26, 171, 78, 0.6);
+    }
+
+    /* تنسيق عناصر الشروط المولدة برمجياً */
+    .term-group {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.875rem;
+      margin-bottom: 0.75rem;
+      padding: 1rem 1.125rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      transition: all 0.2s ease;
+    }
+    html[data-theme="dark"] .term-group {
+      background: #13261b;
+      border-color: #234230;
+    }
+    .term-group h3 {
+      font-size: 1rem;
+      margin: 0 0 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #f1f5f9;
+      color: #0F6B31;
+      font-weight: 700;
+    }
+    html[data-theme="dark"] .term-group h3 {
+      color: #6ee799;
+      border-bottom-color: #1e3a29;
+    }
+    .term-line {
+      display: flex;
+      gap: 0.625rem;
+      margin: 0 0 0.625rem;
+      font-size: 0.925rem;
+      line-height: 1.7;
+      color: #334155;
+    }
+    .term-line:last-child {
+      margin-bottom: 0;
+    }
+    html[data-theme="dark"] .term-line {
+      color: #cbd5e1;
+    }
+    .term-mark {
+      flex: 0 0 auto;
+      color: #1AAB4E;
+      font-weight: bold;
+    }
+    .term-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .term-label {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    html[data-theme="dark"] .term-label {
+      color: #f8fafc;
+    }
+    .term-label + .term-text::before {
+      content: " — ";
+      color: #94a3b8;
+    }
+
+    /* عكس شعار أوبر في الوضع الليلي */
+    html[data-theme="dark"] .logo-uber {
+      filter: invert(1) brightness(1.6);
+    }
+
+    /* تنسيق الشعار الأصلي المدمج */
+    .brand { text-align: center; margin: 2px 0 22px; }
+    .brand-top { display: flex; align-items: center; justify-content: space-between; margin: 0 0 4px; }
+    .lang-toggle {
+      height: 40px; min-width: 54px; padding: 0 12px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: inherit; font-size: 14px; font-weight: 700; letter-spacing: .3px;
+      border-radius: 999px; background: #fff; color: #0F6B31;
+      border: 1px solid #bfe3cc; cursor: pointer;
+      box-shadow: 0 1px 4px rgba(6, 32, 15, .12);
+    }
+    .lang-toggle:active { transform: scale(.96); }
+    .theme-toggle {
+      width: 40px; height: 40px; padding: 0; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 19px; border-radius: 50%;
+      background: #fff; color: #0F6B31;
+      border: 1px solid #bfe3cc; cursor: pointer;
+      box-shadow: 0 1px 4px rgba(6, 32, 15, .12);
+    }
+    .theme-toggle svg { display: block; }
+    .theme-toggle .ic-sun { display: none; }
+    html[data-theme="dark"] .theme-toggle .ic-sun { display: block; }
+    html[data-theme="dark"] .theme-toggle .ic-moon { display: none; }
+    .theme-toggle:active { transform: scale(.96); }
+    html[data-theme="dark"] .theme-toggle,
+    html[data-theme="dark"] .lang-toggle { background: #16281d; color: #8fe0a8; border-color: #2b4234; box-shadow: none; }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: #f4faf6;
+      border: 1px solid #dcefe2;
+      max-width: 100%;
+    }
+    html[data-theme="dark"] .brand-lockup {
+      background: #12241a;
+      border-color: #2b4234;
+    }
+    .brand-sep { width: 1px; height: 30px; background: #cfe3d6; display: block; flex: 0 0 auto; }
+    html[data-theme="dark"] .brand-sep { background: #2b4234; }
+    .logo-nacita { height: 33px; width: auto; display: block; }
+    .logo-uber { height: 20px; width: auto; display: block; }
+    .brand h1 { font-size: 21px; margin: 15px 0 3px; font-weight: 700; color: #0F6B31; }
+    html[data-theme="dark"] .brand h1 { color: #8fe0a8; }
+    .brand-sub { margin: 0; font-size: 12.5px; color: #5d7f6a; letter-spacing: 1.6px; text-transform: uppercase; }
+    html[data-theme="dark"] .brand-sub { color: #9fb3a6; }
+    @media (max-width: 380px) {
+      .brand-lockup { gap: 13px; padding: 10px 16px; }
+      .logo-nacita { height: 29px; }
+      .logo-uber { height: 16px; }
+      .brand-sep { height: 26px; }
+      .brand h1 { font-size: 19px; margin-top: 13px; }
+    }
+
+    /* إخفاء السهم الافتراضي للقائمة المنسدلة */
+    select {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+    }
+
+    /* حركات ظهور ناعمة */
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeInScale 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseSubtle {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .animate-pulse-subtle {
+      animation: pulseSubtle 2s infinite ease-in-out;
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-emerald-600 via-nacita-500 to-teal-700 dark:from-[#04140a] dark:via-[#071f11] dark:to-[#04120a] text-slate-800 dark:text-slate-100 flex flex-col items-center justify-start sm:justify-center p-0 sm:p-6 font-sans antialiased selection:bg-nacita-500 selection:text-white">
+
+  <!-- البطاقة الرئيسية -->
+  <main class="w-full max-w-[480px] bg-white/95 dark:bg-[#0c1c13]/95 backdrop-blur-xl sm:rounded-3xl shadow-2xl sm:border border-white/20 dark:border-emerald-900/50 min-h-screen sm:min-h-0 flex flex-col justify-between overflow-hidden transition-all duration-300">
+    
+    <!-- شريط علوي زخرفي -->
+    <div class="h-1.5 w-full bg-gradient-to-r from-nacita-700 via-nacita-500 to-emerald-400"></div>
+
+    <div class="p-5 sm:p-7 flex-1 flex flex-col">
+      <!-- الهيدر وأزرار التحكم (الوضع الليلي واللغة) -->
+      <header class="brand">
+        <div class="brand-top">
+          <button id="themeToggle" class="theme-toggle" type="button" aria-label="التبديل إلى الوضع الليلي" title="الوضع الليلي / الفاتح">
+            <svg class="ic-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.7 13.2a8.6 8.6 0 1 1-9.9-9.9 6.9 6.9 0 0 0 9.9 9.9z"/></svg>
+            <svg class="ic-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.1" fill="currentColor"/><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></g></svg>
+          </button>
+          <button id="langToggle" class="lang-toggle" type="button" aria-label="التبديل إلى الإنجليزية">EN</button>
+        </div>
+        <div class="brand-lockup">
+          <img class="logo-nacita" src="img/nacita-logo.svg" alt="Nacita Mobility">
+          <span class="brand-sep"></span>
+          <img class="logo-uber" src="img/uber.svg" alt="Uber">
+        </div>
+        <h1 id="brandTitle">صفحة تسجيل فحص ناسيتا</h1>
+        <p class="brand-sub">Comfort · UberX</p>
+      </header>
+
+      <!-- شاشة الصيانة: بتظهر بدل الفورم لو التسجيل مقفول من تاب الإعدادات -->
+      <div id="maintScreen" class="py-10 px-4 text-center my-auto animate-fade-in" hidden>
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.6 9.6a2.8 2.8 0 0 1-4-4l9.6-9.6z"/></svg>
+        </div>
+        <p id="maintMsg" class="text-lg font-bold text-slate-800 dark:text-slate-100 leading-relaxed m-0"></p>
+      </div>
+
+      <!-- نموذج التسجيل -->
+      <form id="form" novalidate class="space-y-4" hidden>
+        
+        <!-- حقل الاسم -->
+        <div>
+          <label for="name" id="lblName" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">الاسم</label>
+          <div class="relative">
+            <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-slate-400 dark:text-emerald-500/70">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <input id="name" type="text" name="name" autocomplete="name" enterkeyhint="next" placeholder="أدخل الاسم بالكامل"
+              class="w-full ps-11 pe-4 py-3.5 text-base bg-slate-50/80 dark:bg-[#12261b] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-emerald-800/60 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#162e21] focus:border-nacita-500 focus:ring-4 focus:ring-nacita-500/15 transition-all">
+          </div>
+        </div>
+
+        <!-- حقل رقم التليفون -->
+        <div>
+          <label for="phone" id="lblPhone" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">رقم التليفون</label>
+          <div class="relative">
+            <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-slate-400 dark:text-emerald-500/70">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </div>
+            <input id="phone" type="tel" name="phone" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="01xxxxxxxxx"
+              class="w-full ps-11 pe-4 py-3.5 text-base bg-slate-50/80 dark:bg-[#12261b] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-emerald-800/60 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#162e21] focus:border-nacita-500 focus:ring-4 focus:ring-nacita-500/15 transition-all">
+          </div>
+        </div>
+
+        <!-- حقل رقم السيارة -->
+        <div>
+          <label for="car" id="lblCar" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">رقم السيارة</label>
+          <div class="relative">
+            <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-slate-400 dark:text-emerald-500/70">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>
+              </svg>
+            </div>
+            <input id="car" type="text" name="car" enterkeyhint="next" placeholder="مثال: أ ب ج 123"
+              class="w-full ps-11 pe-4 py-3.5 text-base bg-slate-50/80 dark:bg-[#12261b] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-emerald-800/60 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#162e21] focus:border-nacita-500 focus:ring-4 focus:ring-nacita-500/15 transition-all">
+          </div>
+        </div>
+
+        <!-- حقل قراءة العداد -->
+        <div>
+          <label for="odometer" id="lblOdometer" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">قراءة العداد (كم)</label>
+          <div class="relative">
+            <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-slate-400 dark:text-emerald-500/70">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>
+              </svg>
+            </div>
+            <input id="odometer" type="text" name="odometer" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="9" placeholder="000000"
+              class="w-full ps-11 pe-4 py-3.5 text-base bg-slate-50/80 dark:bg-[#12261b] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-emerald-800/60 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#162e21] focus:border-nacita-500 focus:ring-4 focus:ring-nacita-500/15 transition-all">
+          </div>
+        </div>
+
+        <!-- زر قراءة الشروط -->
+        <div class="pt-1">
+          <button type="button" id="termsBtn"
+            class="w-full py-3.5 px-4 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 text-nacita-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 font-bold text-base flex items-center justify-center gap-2 transition-all active:scale-[0.99] shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/>
+            </svg>
+            <span id="termsBtnText">اقرأ الشروط</span>
+          </button>
+        </div>
+
+        <!-- صندوق عرض الشروط القابل للتمرير -->
+        <div class="terms animate-fade-in" id="termsBox" hidden>
+          <div class="bg-slate-50 dark:bg-[#0a170f] p-3 rounded-2xl border border-slate-200/90 dark:border-emerald-800/60 shadow-inner">
+            <p class="terms-lang text-xs font-medium text-slate-500 dark:text-emerald-400/80 mb-2 px-1" id="termsLang" hidden></p>
+            
+            <div class="terms-scroll custom-scrollbar h-[55vh] max-h-[420px] overflow-y-auto pe-1 scroll-smooth" id="termsScroll">
+              <img id="termsImg" alt="صورة الشروط" class="w-full h-auto rounded-xl mb-3 shadow-sm" hidden>
+              <div id="termsText"></div>
+              <div class="py-8 text-center" id="termsMsgWrap" hidden>
+                <p class="msg text-sm font-medium text-slate-500 dark:text-slate-400" id="termsMsg"></p>
+              </div>
+            </div>
+
+            <!-- تلميح التمرير للأسفل -->
+            <div id="termsHint" hidden class="mt-2.5 flex items-center gap-2 text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/50 px-3 py-2 rounded-xl">
+              <svg class="w-4 h-4 shrink-0 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
+              </svg>
+              <span id="termsHintText">انزل لآخر الشروط عشان تقدر تعلّم على «قرأت الشروط».</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- حقل اختيار الخدمة -->
+        <div id="serviceField" class="pt-1">
+          <label for="service" id="lblService" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">الخدمة</label>
+          <div class="relative">
+            <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-slate-400 dark:text-emerald-500/70">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </div>
+            <select id="service" name="service"
+              class="w-full ps-11 pe-10 py-3.5 text-base font-medium bg-slate-50/80 dark:bg-[#12261b] text-slate-900 dark:text-white border border-slate-200 dark:border-emerald-800/60 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#162e21] focus:border-nacita-500 focus:ring-4 focus:ring-nacita-500/15 transition-all cursor-pointer">
+              <option value="أوبر إكس" id="optUberX" selected>أوبر إكس</option>
+              <option value="أوبر كومفورت" id="optComfort">أوبر كومفورت</option>
+            </select>
+            <!-- سهم مخصص للقائمة المنسدلة -->
+            <div class="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-3.5 text-nacita-700 dark:text-emerald-400">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- تنبيه خدمة أوبر كومفورت -->
+          <div class="service-note mt-3 p-3.5 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-sm leading-relaxed flex gap-2.5 animate-fade-in" id="serviceNote" hidden>
+            <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <div class="flex-1">
+              <span class="service-note-en block font-medium mb-1.5 text-amber-800 dark:text-amber-300" id="serviceNoteEn" hidden></span>
+              <span id="serviceNoteAr" dir="rtl" class="block text-right font-medium">في حالة اختيار أوبر كومفورت برجاء التأكد من وجود رسالة بداخل البرنامج أولاً، وذلك لإتاحة الخدمة، غير ذلك لا يوجد قيمة لخدمة كومفورت بدون رسالة</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- مربع الموافقة على الشروط -->
+        <div class="pt-1">
+          <label class="check is-locked flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-emerald-800/60 bg-slate-50/50 dark:bg-[#12261b]/60 transition-all select-none cursor-pointer has-[:disabled]:opacity-60 has-[:disabled]:cursor-not-allowed has-[:checked]:border-nacita-500 has-[:checked]:bg-emerald-50/60 dark:has-[:checked]:bg-emerald-950/50" id="checkWrap">
+            <input type="checkbox" id="termsCheck" disabled
+              class="w-5 h-5 rounded border-slate-300 text-nacita-600 focus:ring-nacita-500 accent-nacita-600 cursor-pointer disabled:cursor-not-allowed">
+            <span id="checkLabel" class="text-base font-bold text-slate-800 dark:text-slate-200">قرأت الشروط</span>
+          </label>
+        </div>
+
+        <!-- رسالة الخطأ -->
+        <div id="formErrorWrap" hidden class="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300 text-sm font-semibold flex items-center gap-2 animate-fade-in">
+          <svg class="w-5 h-5 shrink-0 text-red-600 dark:text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <p class="error m-0" id="formError"></p>
+        </div>
+
+        <!-- زر الإرسال الرئيسي -->
+        <div class="pt-2">
+          <button type="submit" id="submitBtn" disabled
+            class="w-full py-4 px-5 rounded-xl bg-gradient-to-r from-nacita-700 to-nacita-600 hover:from-nacita-800 hover:to-nacita-700 dark:from-nacita-500 dark:to-emerald-500 dark:hover:from-nacita-600 dark:hover:to-emerald-600 text-white dark:text-slate-950 font-extrabold text-lg shadow-lg shadow-nacita-700/25 dark:shadow-emerald-500/20 disabled:opacity-45 disabled:shadow-none disabled:cursor-not-allowed transition-all active:scale-[0.99] flex items-center justify-center gap-2">
+            <span id="submitBtnText">إرسال البيانات</span>
+            <svg class="w-5 h-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <!-- شاشة النجاح بعد الإرسال -->
+      <div class="done py-12 px-4 text-center my-auto animate-fade-in" id="done" hidden>
+        <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-nacita-600 dark:text-emerald-400 flex items-center justify-center shadow-inner animate-pulse-subtle">
+          <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <h2 id="doneTitle" class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">تم تسجيل بياناتك</h2>
+        <p id="doneText" class="text-base text-slate-600 dark:text-slate-300 max-w-xs mx-auto leading-relaxed">شكراً لك، وصلتنا البيانات بنجاح.</p>
+      </div>
+    </div>
+
+    <!-- تذييل بسيط -->
+    <footer class="py-3.5 px-6 bg-slate-50/80 dark:bg-[#09150e] border-t border-slate-100 dark:border-emerald-900/40 text-center text-xs text-slate-400 dark:text-slate-500">
+      Nacita Mobility · Partner Inspection Portal
+    </footer>
+  </main>
+
+  <!-- نافذة إقرار سداد رسوم الفحص (Modal) -->
+  <div class="modal fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 transition-opacity" id="feeModal" hidden>
+    <div class="modal-card w-full max-w-[440px] bg-white dark:bg-[#0f2217] rounded-3xl p-6 shadow-2xl border border-slate-100 dark:border-emerald-800/60 animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="feeTitle">
+      
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-900/60 text-nacita-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>
+          </svg>
+        </div>
+        <h2 id="feeTitle" class="text-xl font-extrabold text-slate-900 dark:text-white m-0">إقرار بسداد رسوم الفحص</h2>
+      </div>
+
+      <div class="space-y-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-6 bg-slate-50 dark:bg-[#142b1e] p-4 rounded-2xl border border-slate-100 dark:border-emerald-800/40">
+        <p id="feeP1" class="flex items-start gap-2 m-0">
+          <span class="text-nacita-500 font-bold mt-0.5">•</span>
+          <span>بالمتابعة، توافق على سداد رسوم خدمة الفحص.</span>
+        </p>
+        <p id="feeP2" class="flex items-start gap-2 m-0">
+          <span class="text-nacita-500 font-bold mt-0.5">•</span>
+          <span>الرسوم مستحقة ولا تُرد، سواء قُبلت السيارة أو رُفضت.</span>
+        </p>
+        <p id="feeP3" class="flex items-start gap-2 m-0">
+          <span class="text-nacita-500 font-bold mt-0.5">•</span>
+          <span>نتيجة الفحص سارية لمدة 14 يوماً من تاريخ الفحص، وبعد انتهاء المدة يلزم إجراء فحص جديد.</span>
+        </p>
+        <p id="feeP4" class="text-xs font-semibold text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-emerald-800/40 m-0">
+          بالضغط على «موافق» تُسجَّل موافقتك على ما ورد أعلاه.
+        </p>
+      </div>
+
+      <div class="modal-actions flex flex-col sm:flex-row-reverse gap-2.5">
+        <button type="button" id="feeAgree"
+          class="w-full py-3.5 px-4 rounded-xl bg-nacita-700 hover:bg-nacita-800 dark:bg-nacita-500 dark:hover:bg-nacita-600 text-white dark:text-slate-950 font-bold text-base shadow-md transition-all active:scale-[0.98]">
+          موافق
+        </button>
+        <button type="button" id="feeCancel"
+          class="w-full py-3.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-emerald-950 dark:hover:bg-emerald-900 text-slate-700 dark:text-emerald-300 font-bold text-base transition-all active:scale-[0.98]">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <iframe id="bridge" name="uberx-bridge" hidden></iframe>
+
+  <script>
+  (function () {
+    // عنوان الـ Apps Script web app (نفس الـ deployment الشغال).
+    var API = 'https://script.google.com/macros/s/AKfycbzEhVBhRqMeK0Q4GE_pt-yG2yBOscpEbXURiw_qCqioxeLzWrU7JNl9YUINmUzG9oEE5A/exec';
+
+    // ===== فتح / غلق التسجيل من تاب الإعدادات =====
+    // بنسأل السيرفر في كل تحميل، مفيش نسخة محفوظة.
+    var statusDone = false;
+
+    function showForm() {
+      var f = document.getElementById('form');
+      if (f) f.hidden = false;
+    }
+
+    function showMaintenance(message) {
+      var box = document.getElementById('maintScreen');
+      var msg = document.getElementById('maintMsg');
+      if (msg) msg.textContent = message;
+      if (box) box.hidden = false;
+      var f = document.getElementById('form');
+      if (f) f.hidden = true;
+    }
+
+    function loadStatus() {
+      var timer = setTimeout(function () {
+        if (statusDone) return;
+        statusDone = true;
+        showForm(); // لو ماعرفناش نسأل، منقفلش الفورم على الناس
+      }, 6000);
+
+      window.__uberxStatus = function (res) {
+        if (statusDone) return;
+        statusDone = true;
+        clearTimeout(timer);
+        window.__uberxStatus = null;
+        if (res && res.ok && res.open === false) {
+          showMaintenance(res.message || 'التسجيل تحت الصيانة حاليًا، جرّب تاني بعد شوية');
+        } else {
+          showForm();
+        }
+      };
+
+      var script = document.createElement('script');
+      script.onerror = function () {
+        if (statusDone) return;
+        statusDone = true;
+        clearTimeout(timer);
+        showForm();
+      };
+      script.src = API + '?action=status&callback=__uberxStatus&_=' + Date.now();
+      document.body.appendChild(script);
+    }
+
+    loadStatus();
+
+    // ===== language: Arabic / English =====
+    var LANG_KEY = 'uberx-lang';
+    var LANG = 'ar';
+
+    var COPY = {
+      ar: {
+        docTitle: 'تسجيل العملاء | ناسيتا وأوبر',
+        h1: 'صفحة تسجيل فحص ناسيتا',
+        lblName: 'الاسم', phName: 'أدخل الاسم بالكامل',
+        lblPhone: 'رقم التليفون', phPhone: '01xxxxxxxxx',
+        lblCar: 'رقم السيارة', phCar: 'مثال: أ ب ج 123',
+        lblOdometer: 'قراءة العداد (كم)', phOdometer: '000000',
+        lblService: 'الخدمة',
+        optX: 'أوبر إكس', optC: 'أوبر كومفورت',
+        termsRead: 'اقرأ الشروط', termsHide: 'إخفاء الشروط',
+        termsImgAlt: 'صورة الشروط',
+        termsHint: 'انزل لآخر الشروط عشان تقدر تعلّم على «قرأت الشروط».',
+        termsLang: 'الشروط مكتوبة بالعربي.',
+        termsLoading: 'جارٍ تحميل الشروط…',
+        termsFail: 'تعذّر تحميل الشروط. جرّب تحديث الصفحة أو جرّب تاني بعد شوية.',
+        noteEn: '',
+        check: 'قرأت الشروط',
+        submit: 'إرسال البيانات', sending: 'جارٍ الإرسال…',
+        doneTitle: 'تم تسجيل بياناتك', doneText: 'شكراً لك، وصلتنا البيانات بنجاح.',
+        feeTitle: 'إقرار بسداد رسوم الفحص',
+        feeP1: 'بالمتابعة، توافق على سداد رسوم خدمة الفحص.',
+        feeP2: 'الرسوم مستحقة ولا تُرد، سواء قُبلت السيارة أو رُفضت.',
+        feeP3: 'نتيجة الفحص سارية لمدة 14 يوماً من تاريخ الفحص، وبعد انتهاء المدة يلزم إجراء فحص جديد.',
+        feeP4: 'بالضغط على «موافق» تُسجَّل موافقتك على ما ورد أعلاه.',
+        feeAgree: 'موافق', feeCancel: 'إلغاء',
+        errName: 'اكتب الاسم.', errPhone: 'اكتب رقم التليفون.', errCar: 'اكتب رقم السيارة.',
+        errCheck: 'لازم تعلّم على «قرأت الشروط» الأول.',
+        errNotSent: 'لم يتم إرسال البيانات.', errFail: 'ماحصلش إرسال. جرّب تاني.',
+        themeDark: 'التبديل إلى الوضع الليلي', themeLight: 'التبديل إلى الوضع الفاتح',
+        langBtn: 'EN', langAria: 'التبديل إلى الإنجليزية'
+      },
+      en: {
+        docTitle: 'Customer Registration | Nacita & Uber',
+        h1: 'Nacita Inspection Registration',
+        lblName: 'Name', phName: 'Enter your full name',
+        lblPhone: 'Phone number', phPhone: '01xxxxxxxxx',
+        lblCar: 'Car plate number', phCar: 'e.g. ABC 123',
+        lblOdometer: 'Odometer reading (km)', phOdometer: '000000',
+        lblService: 'Service',
+        optX: 'UberX', optC: 'Uber Comfort',
+        termsRead: 'Read the terms', termsHide: 'Hide the terms',
+        termsImgAlt: 'Terms image',
+        termsHint: 'Scroll to the end of the terms to tick "I have read the terms".',
+        termsLang: 'The terms are written in Arabic.',
+        termsLoading: 'Loading the terms…',
+        termsFail: 'Could not load the terms. Refresh the page or try again in a moment.',
+        noteEn: 'Comfort is only available when there is already a message in the app. The Arabic wording below is the official one:',
+        check: 'I have read the terms',
+        submit: 'Submit', sending: 'Sending…',
+        doneTitle: 'Your details are saved', doneText: 'Thank you, we received your details.',
+        feeTitle: 'Inspection fee declaration',
+        feeP1: 'By continuing, you agree to pay the inspection service fee.',
+        feeP2: 'The fee is due and is not refunded, whether the car is accepted or rejected.',
+        feeP3: 'The inspection result is valid for 14 days from the inspection date. After that a new inspection is required.',
+        feeP4: 'Pressing "Agree" records your agreement to the above.',
+        feeAgree: 'Agree', feeCancel: 'Cancel',
+        errName: 'Enter your name.', errPhone: 'Enter your phone number.', errCar: 'Enter the car plate number.',
+        errCheck: 'Tick "I have read the terms" first.',
+        errNotSent: 'The details were not sent.', errFail: 'Sending failed. Try again.',
+        themeDark: 'Switch to dark mode', themeLight: 'Switch to light mode',
+        langBtn: 'عربي', langAria: 'Switch to Arabic'
+      }
+    };
+
+    function t(key) {
+      var table = COPY[LANG] || COPY.ar;
+      return table[key] || COPY.ar[key] || '';
+    }
+
+    function byId(id) { return document.getElementById(id); }
+
+    function setText(id, value) {
+      var el = byId(id);
+      if (el && typeof value === 'string') el.textContent = value;
+    }
+
+    var langBtn = byId('langToggle');
+
+    function applyLang(mode) {
+      LANG = mode === 'en' ? 'en' : 'ar';
+      var html = document.documentElement;
+      html.lang = LANG;
+      html.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+      document.title = t('docTitle');
+
+      setText('brandTitle', t('h1'));
+      setText('lblName', t('lblName'));
+      byId('name').placeholder = t('phName');
+      setText('lblPhone', t('lblPhone'));
+      byId('phone').placeholder = t('phPhone');
+      setText('lblCar', t('lblCar'));
+      byId('car').placeholder = t('phCar');
+      setText('lblOdometer', t('lblOdometer'));
+      byId('odometer').placeholder = t('phOdometer');
+      setText('lblService', t('lblService'));
+      setText('optUberX', t('optX'));
+      setText('optComfort', t('optC'));
+      setText('checkLabel', t('check'));
+      setText('doneTitle', t('doneTitle'));
+      setText('doneText', t('doneText'));
+      setText('feeTitle', t('feeTitle'));
+      
+      // تحديث نصوص المودال داخل الـ span المخصص لكل فقرة
+      byId('feeP1').querySelector('span:last-child').textContent = t('feeP1');
+      byId('feeP2').querySelector('span:last-child').textContent = t('feeP2');
+      byId('feeP3').querySelector('span:last-child').textContent = t('feeP3');
+      setText('feeP4', t('feeP4'));
+      
+      setText('feeAgree', t('feeAgree'));
+      setText('feeCancel', t('feeCancel'));
+      setText('termsHintText', t('termsHint'));
+      setText('termsLang', t('termsLang'));
+      setText('serviceNoteEn', t('noteEn'));
+
+      var termsImgEl = byId('termsImg');
+      if (termsImgEl) termsImgEl.alt = t('termsImgAlt');
+
+      byId('termsLang').hidden = LANG === 'ar';
+      byId('serviceNoteEn').hidden = LANG === 'ar' || !t('noteEn');
+
+      langBtn.textContent = t('langBtn');
+      langBtn.setAttribute('aria-label', t('langAria'));
+
+      var box = byId('termsBox');
+      setText('termsBtnText', box && !box.hidden ? t('termsHide') : t('termsRead'));
+      if (byId('submitBtnText').textContent !== t('sending')) setText('submitBtnText', t('submit'));
+
+      if (currentErrorKey) {
+        byId('formError').textContent = t(currentErrorKey);
+        byId('formErrorWrap').hidden = false;
+      }
+      if (termsMsgKey && !byId('termsMsgWrap').hidden) {
+        byId('termsMsg').textContent = t(termsMsgKey);
+      }
+
+      applyTheme(html.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+      syncServiceNote();
+    }
+
+    var savedLang = 'ar';
+    try { savedLang = localStorage.getItem(LANG_KEY) || 'ar'; } catch (e) { savedLang = 'ar'; }
+
+    langBtn.addEventListener('click', function () {
+      var next = LANG === 'ar' ? 'en' : 'ar';
+      applyLang(next);
+      try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+    });
+
+    // ===== dark / light mode =====
+    var THEME_KEY = 'uberx-theme';
+    var themeBtn = document.getElementById('themeToggle');
+
+    function applyTheme(mode) {
+      if (mode === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        themeBtn.setAttribute('aria-label', t('themeLight'));
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        themeBtn.setAttribute('aria-label', t('themeDark'));
+      }
+    }
+
+    var savedTheme = 'light';
+    try { savedTheme = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) { savedTheme = 'light'; }
+    applyTheme(savedTheme);
+
+    themeBtn.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    });
+
+    var form = document.getElementById('form');
+    var nameEl = document.getElementById('name');
+    var phoneEl = document.getElementById('phone');
+    var carEl = document.getElementById('car');
+    var odometerEl = document.getElementById('odometer');
+    var serviceEl = document.getElementById('service');
+    var serviceNote = document.getElementById('serviceNote');
+    var SERVICE_COMFORT = 'أوبر كومفورت';
+    var termsBtn = document.getElementById('termsBtn');
+    var termsBox = document.getElementById('termsBox');
+    var termsScroll = document.getElementById('termsScroll');
+    var termsImg = document.getElementById('termsImg');
+    var termsText = document.getElementById('termsText');
+    var termsMsgWrap = document.getElementById('termsMsgWrap');
+    var termsMsg = document.getElementById('termsMsg');
+    var termsHint = document.getElementById('termsHint');
+    var checkWrap = document.getElementById('checkWrap');
+    var termsCheck = document.getElementById('termsCheck');
+    var submitBtn = document.getElementById('submitBtn');
+    var formErrorWrap = document.getElementById('formErrorWrap');
+    var formError = document.getElementById('formError');
+    var doneBox = document.getElementById('done');
+    var feeModal = document.getElementById('feeModal');
+    var feeAgree = document.getElementById('feeAgree');
+    var feeCancel = document.getElementById('feeCancel');
+
+    var termsLoaded = false;
+    var termsLoading = false;
+    var sending = false;
+    var pending = null;
+
+    var currentErrorKey = '';
+
+    function showError(key) {
+      currentErrorKey = key;
+      formError.textContent = t(key);
+      formErrorWrap.hidden = false;
+    }
+
+    function clearError() {
+      currentErrorKey = '';
+      formError.textContent = '';
+      formErrorWrap.hidden = true;
+    }
+
+    function updateSubmit() {
+      submitBtn.disabled = sending || !termsCheck.checked;
+      checkWrap.classList.toggle('is-locked', termsCheck.disabled);
+    }
+
+    function syncServiceNote() {
+      serviceNote.hidden = serviceEl.value !== SERVICE_COMFORT;
+    }
+
+    odometerEl.addEventListener('input', function () {
+      var digits = odometerEl.value.replace(/[^0-9]/g, '');
+      if (digits !== odometerEl.value) odometerEl.value = digits;
+    });
+
+    serviceEl.addEventListener('change', syncServiceNote);
+    syncServiceNote();
+
+    function setAckAllowed(allowed) {
+      if (allowed) {
+        termsCheck.disabled = false;
+        termsHint.hidden = true;
+      } else {
+        termsCheck.disabled = true;
+        termsCheck.checked = false;
+      }
+      updateSubmit();
+    }
+
+    function atBottom() {
+      var remaining = termsScroll.scrollHeight - termsScroll.scrollTop - termsScroll.clientHeight;
+      return remaining <= 12;
+    }
+
+    function checkEnd() {
+      if (!termsLoaded) return;
+      setAckAllowed(atBottom());
+    }
+
+    function renderTerms(res) {
+      termsText.innerHTML = '';
+
+      if (res && res.image) {
+        termsImg.src = res.image;
+        termsImg.hidden = false;
+      }
+
+      var groups = (res && res.groups) || [];
+      for (var i = 0; i < groups.length; i++) {
+        var group = groups[i];
+        var block = document.createElement('section');
+        block.className = 'term-group';
+
+        var heading = document.createElement('h3');
+        heading.textContent = group.title || '';
+        block.appendChild(heading);
+
+        var lines = group.lines || [];
+        for (var j = 0; j < lines.length; j++) {
+          var line = lines[j];
+          var row = document.createElement('div');
+          row.className = 'term-line';
+
+          if (line.mark) {
+            var mark = document.createElement('span');
+            mark.className = 'term-mark';
+            mark.textContent = line.mark;
+            row.appendChild(mark);
+          }
+
+          var body = document.createElement('div');
+          body.className = 'term-body';
+
+          if (line.label) {
+            var label = document.createElement('span');
+            label.className = 'term-label';
+            label.textContent = line.label;
+            body.appendChild(label);
+          }
+          if (line.text) {
+            var text = document.createElement('span');
+            text.className = 'term-text';
+            text.textContent = line.text;
+            body.appendChild(text);
+          }
+
+          row.appendChild(body);
+          block.appendChild(row);
+        }
+
+        termsText.appendChild(block);
+      }
+    }
+
+    var termsMsgKey = '';
+
+    function failTerms(key) {
+      termsMsgKey = key;
+      termsMsg.textContent = t(key);
+      termsMsgWrap.hidden = false;
+      termsHint.hidden = true;
+      setAckAllowed(false);
+    }
+
+    function loadTerms() {
+      if (termsLoaded || termsLoading) return;
+      termsLoading = true;
+      termsMsgKey = 'termsLoading';
+      termsMsg.textContent = t('termsLoading');
+      termsMsgWrap.hidden = false;
+
+      var done = false;
+      var script = document.createElement('script');
+      var timer = setTimeout(function () { finish(false); }, 20000);
+
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        termsLoading = false;
+        window.__uberxTerms = null;
+        if (!ok) {
+          failTerms('termsFail');
+        }
+      }
+
+      window.__uberxTerms = function (res) {
+        if (!res || !res.ok) { finish(false); return; }
+        renderTerms(res);
+        termsMsgWrap.hidden = true;
+        termsMsgKey = '';
+        termsLoaded = true;
+        termsHint.hidden = false;
+        termsScroll.scrollTop = 0;
+        checkEnd();
+        finish(true);
+      };
+
+      script.onerror = function () { finish(false); };
+      script.src = API + '?action=terms&callback=__uberxTerms&_=' + Date.now();
+      document.body.appendChild(script);
+    }
+
+    termsBtn.addEventListener('click', function () {
+      var opening = termsBox.hidden;
+      termsBox.hidden = !opening;
+      setText('termsBtnText', opening ? t('termsHide') : t('termsRead'));
+      if (!opening) return;
+      loadTerms();
+      if (termsLoaded) checkEnd();
+    });
+
+    var ticking = false;
+    termsScroll.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        ticking = false;
+        checkEnd();
+      });
+    }, { passive: true });
+
+    window.addEventListener('resize', checkEnd);
+
+    termsCheck.addEventListener('change', function () {
+      clearError();
+      updateSubmit();
+    });
+
+    function openFeeModal(data) {
+      pending = data;
+      feeModal.hidden = false;
+      feeAgree.focus();
+    }
+
+    function closeFeeModal() {
+      pending = null;
+      feeModal.hidden = true;
+    }
+
+    function succeeded() {
+      closeFeeModal();
+      form.hidden = true;
+      doneBox.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function failed() {
+      sending = false;
+      setText('submitBtnText', t('submit'));
+      updateSubmit();
+      showError('errFail');
+    }
+
+    function sendWithFetch(data) {
+      return fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(data)
+      }).then(function (res) {
+        return res.json();
+      }).then(function (json) {
+        if (json && json.ok) { succeeded(); return true; }
+        if (json && json.reason === 'closed') {
+          sending = false;
+          closeFeeModal();
+          showMaintenance(json.message || 'التسجيل تحت الصيانة حاليًا، جرّب تاني بعد شوية');
+          return true;
+        }
+        failed();
+        return true;
+      }).catch(function () {
+        return false;
+      });
+    }
+
+    function sendWithIframe(data) {
+      return new Promise(function (resolve) {
+        var timer = setTimeout(function () { cleanup(); failed(); resolve(true); }, 25000);
+
+        function onMessage(ev) {
+          var d = ev.data;
+          if (!d || d.source !== 'uberx-intake') return;
+          var payload = d.payload;
+          if (typeof payload === 'string') {
+            try { payload = JSON.parse(payload); } catch (e) { payload = null; }
+          }
+          if (!payload) return;
+          cleanup();
+          if (payload.ok) { succeeded(); }
+        else if (payload.reason === 'closed') { sending = false; closeFeeModal(); showMaintenance(payload.message || 'التسجيل تحت الصيانة حاليًا، جرّب تاني بعد شوية'); }
+        else { failed(); }
+          resolve(true);
+        }
+
+        function cleanup() {
+          clearTimeout(timer);
+          window.removeEventListener('message', onMessage);
+          if (form2 && form2.parentNode) form2.parentNode.removeChild(form2);
+        }
+
+        window.addEventListener('message', onMessage);
+
+        var form2 = document.createElement('form');
+        form2.method = 'POST';
+        form2.action = API;
+        form2.target = 'uberx-bridge';
+        form2.style.display = 'none';
+
+        var fields = {
+          name: data.name,
+          phone: data.phone,
+          car: data.car,
+          odometer: data.odometer,
+          service: data.service,
+          termsAccepted: 'true',
+          feeAccepted: 'true',
+          iframe: '1'
+        };
+        for (var k in fields) {
+          var input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = k;
+          input.value = fields[k];
+          form2.appendChild(input);
+        }
+
+        document.body.appendChild(form2);
+        form2.submit();
+      });
+    }
+
+    function saveWithConsent() {
+      if (!pending || sending) return;
+      var data = pending;
+      sending = true;
+      setText('submitBtnText', t('sending'));
+      updateSubmit();
+
+      var payload = {
+        name: data.name,
+        phone: data.phone,
+        car: data.car,
+        odometer: data.odometer,
+        service: data.service,
+        termsAccepted: true,
+        feeAccepted: true
+      };
+
+      sendWithFetch(payload).then(function (handled) {
+        if (handled) return;
+        sendWithIframe(payload);
+      });
+    }
+
+    feeAgree.addEventListener('click', saveWithConsent);
+
+    feeCancel.addEventListener('click', function () {
+      closeFeeModal();
+      showError('errNotSent');
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (sending) return;
+      clearError();
+
+      var name = nameEl.value.trim();
+      var phone = phoneEl.value.trim();
+      var car = carEl.value.trim();
+      var odometer = odometerEl.value.replace(/[^0-9]/g, '');
+
+      if (!name) { showError('errName'); nameEl.focus(); return; }
+      if (!phone) { showError('errPhone'); phoneEl.focus(); return; }
+      if (!car) { showError('errCar'); carEl.focus(); return; }
+      if (!termsCheck.checked) { showError('errCheck'); return; }
+
+      openFeeModal({ name: name, phone: phone, car: car, odometer: odometer, service: serviceEl.value });
+    });
+
+    applyLang(savedLang);
+    updateSubmit();
+  })();
+  </script>
+</body>
+</html>
