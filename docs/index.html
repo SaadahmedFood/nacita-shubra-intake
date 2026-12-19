@@ -205,6 +205,21 @@
     }
 
     [hidden] { display: none !important; }
+  
+    /* ===== قائمة الموديلات ===== */
+    .model-item {
+      display: block; width: 100%; text-align: start; padding: 10px 12px;
+      border-radius: 10px; font: inherit; font-size: 15px; line-height: 1.35;
+      color: #0f172a; background: transparent; border: 0; cursor: pointer;
+    }
+    .model-item:hover, .model-item.is-active { background: #eaf5ee; }
+    .model-item small { display: block; font-size: 11.5px; font-weight: 600; color: #64748b; margin-top: 2px; }
+    .model-empty { padding: 10px 12px; font-size: 14px; color: #64748b; }
+    html[data-theme="dark"] #modelList { background: #0f2117 !important; border-color: #1d4d33 !important; }
+    html[data-theme="dark"] .model-item { color: #e6f2ea; }
+    html[data-theme="dark"] .model-item:hover, html[data-theme="dark"] .model-item.is-active { background: #173a27; }
+    html[data-theme="dark"] .model-item small { color: #9fb8aa; }
+    html[data-theme="dark"] .model-empty { color: #9fb8aa; }
   </style>
   <style>
     /* صندوق الشروط: الارتفاع والتمرير والتحكم من غير الاعتماد على Tailwind */
@@ -401,6 +416,23 @@
           </div>
         </div>
 
+
+        <!-- حقل الموديل: قائمة بتتفلتر حسب الخدمة، مش إجباري -->
+        <div id="modelField" class="pt-1">
+          <label for="modelSearch" id="lblModel" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">الموديل</label>
+          <div class="relative">
+            <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-slate-400 dark:text-emerald-500/70">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 17h14"/><path d="M6 17V9.5L8 5h8l2 4.5V17"/><circle cx="7.5" cy="19.5" r="1.6"/><circle cx="16.5" cy="19.5" r="1.6"/>
+              </svg>
+            </div>
+            <input id="modelSearch" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="اكتب الماركة أو الموديل" disabled
+              class="w-full ps-11 pe-4 py-3.5 text-base bg-slate-50/80 dark:bg-[#12261b] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-emerald-800/60 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#162e21] focus:border-nacita-500 focus:ring-4 focus:ring-nacita-500/15 transition-all disabled:opacity-60">
+            <div id="modelList" hidden style="position:absolute;z-index:40;left:0;right:0;top:calc(100% + 6px);max-height:44vh;overflow:auto;border-radius:14px;background:#fff;border:1px solid #d8e6dd;box-shadow:0 12px 30px rgba(15,23,42,.14);padding:6px"></div>
+          </div>
+          <p id="modelYear" hidden class="mt-1.5 text-xs font-bold text-nacita-700 dark:text-emerald-300"></p>
+        </div>
+
         <!-- مربع الموافقة على الشروط -->
         <div class="pt-1">
           <label class="check is-locked flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-emerald-800/60 bg-slate-50/50 dark:bg-[#12261b]/60 transition-all select-none cursor-pointer has-[:disabled]:opacity-60 has-[:disabled]:cursor-not-allowed has-[:checked]:border-nacita-500 has-[:checked]:bg-emerald-50/60 dark:has-[:checked]:bg-emerald-950/50" id="checkWrap">
@@ -561,6 +593,8 @@
         lblPhone: 'رقم التليفون', phPhone: '01xxxxxxxxx',
         lblCar: 'رقم السيارة', phCar: 'مثال: أ ب ج 123',
         lblOdometer: 'قراءة العداد (كم)', phOdometer: '000000',
+        lblModel: 'الموديل', phModel: 'اكتب الماركة أو الموديل',
+        modelNoMatch: 'مفيش موديل بالاسم ده. تقدر تسجل عادي.', modelLoading: 'بنجيب قائمة الموديلات…',
         lblService: 'الخدمة',
         optX: 'أوبر إكس', optC: 'أوبر كومفورت',
         termsRead: 'اقرأ الشروط', termsHide: 'إخفاء الشروط',
@@ -594,6 +628,8 @@
         lblPhone: 'Phone number', phPhone: '01xxxxxxxxx',
         lblCar: 'Car plate number', phCar: 'e.g. ABC 123',
         lblOdometer: 'Odometer reading (km)', phOdometer: '000000',
+        lblModel: 'Car model', phModel: 'Type the make or model',
+        modelNoMatch: 'No model with that name. You can still register.', modelLoading: 'Loading the models…',
         lblService: 'Service',
         optX: 'UberX', optC: 'Uber Comfort',
         termsRead: 'Read the terms', termsHide: 'Hide the terms',
@@ -695,6 +731,10 @@
         byId('termsMsg').textContent = t(termsMsgKey);
       }
 
+      setText('lblModel', t('lblModel'));
+      if (modelInput) modelInput.placeholder = t('phModel');
+      renderModelYear();
+      if (modelListEl && !modelListEl.hidden) renderModelList();
       applyTheme(html.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
       syncServiceNote();
     }
@@ -740,6 +780,217 @@
     var serviceEl = document.getElementById('service');
     var serviceNote = document.getElementById('serviceNote');
     var SERVICE_COMFORT = 'أوبر كومفورت';
+
+    // ===== حقل الموديل: قائمة قابلة للبحث، بتتفلتر حسب الخدمة =====
+    var modelInput = document.getElementById('modelSearch');
+    var modelListEl = document.getElementById('modelList');
+    var modelYearEl = document.getElementById('modelYear');
+    var MODELS_MAX_RESULTS = 40;
+    var modelsRows = [];
+    var modelsCache = {};
+    var modelsSeq = 0;
+    var modelsLoadingKey = '';
+    var chosenModel = null;
+
+    function modelServiceKey(value) {
+      var s = String(value || '').trim();
+      if (s === SERVICE_COMFORT) return 'comfort';
+      if (s === 'أوبر إكس') return 'uberx';
+      return '';
+    }
+
+    function normSearch(value) {
+      var s = String(value === null || value === undefined ? '' : value);
+      s = s.replace(/[\u064B-\u0652\u0640]/g, '');
+      s = s.replace(/[أإآٱ]/g, 'ا').replace(/[ىي]/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+      s = s.replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+      s = s.toLowerCase().replace(/[^0-9a-z\u0600-\u06FF]+/g, ' ').replace(/^\s+|\s+$/g, '');
+      return s;
+    }
+
+    function arNum(value) {
+      var s = String(value === null || value === undefined ? '' : value);
+      if (LANG !== 'ar') return s;
+      return s.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)); });
+    }
+
+    function modelLabel(row) { return row.k + ' ' + row.m; }
+
+    function modelYearText(row) {
+      if (!row || !/^\d{4}$/.test(String(row.y || ''))) return '';
+      return LANG === 'ar' ? ('من سنة ' + arNum(row.y)) : ('From ' + row.y);
+    }
+
+    function renderModelYear() {
+      if (!modelYearEl) return;
+      var txt = chosenModel ? modelYearText(chosenModel) : '';
+      modelYearEl.textContent = txt;
+      modelYearEl.hidden = !txt;
+    }
+
+    function hideModelList() {
+      if (!modelListEl) return;
+      modelListEl.hidden = true;
+      modelListEl.innerHTML = '';
+    }
+
+    function filterModels(query) {
+      var q = normSearch(query);
+      var out = [];
+      for (var i = 0; i < modelsRows.length; i++) {
+        var row = modelsRows[i];
+        var make = normSearch(row.k);
+        var name = normSearch(row.m);
+        var alias = normSearch(row.a);
+        if (q && (make + ' ' + name + ' ' + alias).indexOf(q) < 0) continue;
+        var score = 3;
+        if (q) {
+          if (name.indexOf(q) === 0 || make.indexOf(q) === 0) score = 0;
+          else if ((make + ' ' + name).indexOf(q) === 0 || name.indexOf(' ' + q) > 0) score = 1;
+          else if (alias.indexOf(q) === 0) score = 2;
+        }
+        out.push({ row: row, score: score });
+      }
+      out.sort(function (a, b) {
+        if (a.score !== b.score) return a.score - b.score;
+        return modelLabel(a.row).localeCompare(modelLabel(b.row));
+      });
+      return out.slice(0, MODELS_MAX_RESULTS);
+    }
+
+    function chooseModel(row) {
+      chosenModel = row;
+      if (modelInput) modelInput.value = modelLabel(row);
+      hideModelList();
+      renderModelYear();
+    }
+
+    function clearModel() {
+      chosenModel = null;
+      if (modelInput) modelInput.value = '';
+      hideModelList();
+      renderModelYear();
+    }
+
+    function modelValue() { return chosenModel ? modelLabel(chosenModel) : ''; }
+
+    function renderModelList() {
+      if (!modelListEl || !modelInput || modelInput.disabled) return;
+      var items = filterModels(modelInput.value);
+      modelListEl.innerHTML = '';
+      if (!items.length) {
+        var empty = document.createElement('div');
+        empty.className = 'model-empty';
+        empty.textContent = modelsRows.length ? t('modelNoMatch') : t('modelLoading');
+        modelListEl.appendChild(empty);
+        modelListEl.hidden = false;
+        return;
+      }
+      for (var i = 0; i < items.length; i++) {
+        var row = items[i].row;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'model-item';
+        var label = document.createElement('span');
+        label.textContent = modelLabel(row);
+        btn.appendChild(label);
+        var yt = modelYearText(row);
+        if (yt) {
+          var small = document.createElement('small');
+          small.textContent = yt;
+          btn.appendChild(small);
+        }
+        btn.addEventListener('mousedown', (function (r) {
+          return function (ev) { ev.preventDefault(); chooseModel(r); };
+        })(row));
+        modelListEl.appendChild(btn);
+      }
+      modelListEl.hidden = false;
+    }
+
+    function loadModelsFor(serviceKey, done) {
+      if (!serviceKey) { modelsRows = []; if (done) done(); return; }
+      if (modelsCache[serviceKey]) { modelsRows = modelsCache[serviceKey]; if (done) done(); return; }
+      if (modelsLoadingKey === serviceKey) return;
+      modelsLoadingKey = serviceKey;
+      var cb = '__nacitaModels' + (++modelsSeq);
+      var finished = false;
+      var timer = setTimeout(function () {
+        if (finished) return;
+        finished = true;
+        modelsLoadingKey = '';
+        window[cb] = null;
+      }, 25000);
+      window[cb] = function (res) {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        window[cb] = null;
+        modelsLoadingKey = '';
+        var rows = (res && res.ok && res.rows && res.rows.length) ? res.rows : [];
+        modelsCache[serviceKey] = rows;
+        if (modelServiceKey(serviceEl.value) === serviceKey) {
+          modelsRows = rows;
+          if (done) done();
+        }
+      };
+      var script = document.createElement('script');
+      script.onerror = function () {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        modelsLoadingKey = '';
+        window[cb] = null;
+        if (done) done();
+      };
+      script.src = API + '?action=models&service=' + encodeURIComponent(serviceEl.value) + '&callback=' + cb + '&_=' + Date.now();
+      document.body.appendChild(script);
+    }
+
+    function syncModelField() {
+      if (!modelInput) return;
+      var key = modelServiceKey(serviceEl.value);
+      modelInput.disabled = !key;
+      if (!key) {
+        modelsRows = [];
+        clearModel();
+        return;
+      }
+      if (chosenModel) {
+        var stillThere = false;
+        for (var i = 0; i < modelsRows.length; i++) {
+          if (modelsRows[i] === chosenModel) { stillThere = true; break; }
+        }
+        if (!stillThere) clearModel();
+      }
+      if (!modelsCache[key]) {
+        modelsRows = [];
+        if (modelListEl && !modelListEl.hidden) renderModelList();
+      }
+      loadModelsFor(key, function () {
+        if (modelServiceKey(serviceEl.value) === key && modelListEl && !modelListEl.hidden) renderModelList();
+      });
+    }
+
+    if (modelInput) {
+      modelInput.addEventListener('focus', renderModelList);
+      modelInput.addEventListener('input', function () {
+        if (chosenModel && modelInput.value !== modelLabel(chosenModel)) {
+          chosenModel = null;
+          renderModelYear();
+        }
+        renderModelList();
+      });
+      modelInput.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') { hideModelList(); return; }
+        if (ev.key === 'Enter' && modelListEl && !modelListEl.hidden) {
+          var first = modelListEl.querySelector('.model-item');
+          if (first) { ev.preventDefault(); first.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); }
+        }
+      });
+      modelInput.addEventListener('blur', function () { setTimeout(hideModelList, 180); });
+    }
+
     var termsBtn = document.getElementById('termsBtn');
     var termsBox = document.getElementById('termsBox');
     var termsScroll = document.getElementById('termsScroll');
@@ -793,7 +1044,7 @@
       if (digits !== odometerEl.value) odometerEl.value = digits;
     });
 
-    serviceEl.addEventListener('change', syncServiceNote);
+    serviceEl.addEventListener('change', function () { syncServiceNote(); syncModelField(); });
     syncServiceNote();
 
     function setAckAllowed(allowed) {
@@ -1063,6 +1314,7 @@
           car: data.car,
           odometer: data.odometer,
           service: data.service,
+        model: data.model || '',
           termsAccepted: 'true',
           feeAccepted: 'true',
           iframe: '1'
@@ -1093,6 +1345,7 @@
         car: data.car,
         odometer: data.odometer,
         service: data.service,
+        model: data.model || '',
         termsAccepted: true,
         feeAccepted: true
       };
@@ -1125,11 +1378,12 @@
       if (!car) { showError('errCar'); carEl.focus(); return; }
       if (!termsCheck.checked) { showError('errCheck'); return; }
 
-      openFeeModal({ name: name, phone: phone, car: car, odometer: odometer, service: serviceEl.value });
+      openFeeModal({ name: name, phone: phone, car: car, odometer: odometer, service: serviceEl.value, model: modelValue() });
     });
 
     applyLang(savedLang);
     updateSubmit();
+    syncModelField();
 
     // نجيب الشروط مع فتح الصفحة، عشان أول ضغطة ماتستناش
     loadTerms(false);
