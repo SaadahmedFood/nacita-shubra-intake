@@ -759,6 +759,7 @@
     var feeCancel = document.getElementById('feeCancel');
 
     var TERMS_TIMEOUT_MS = 40000;
+    var termsAcked = false;
     var termsLoaded = false;
     var termsLoading = false;
     var sending = false;
@@ -813,6 +814,9 @@
 
     function checkEnd() {
       if (!termsLoaded) return;
+      if (termsBox.hidden) return;          // الصندوق مقفول: مفيش قياس
+      if (!termsScroll.clientHeight) return; // لسه مش معروض
+      if (termsAcked) { setAckAllowed(true); showTermsDone(false); return; }
       var bottom = atBottom();
       setAckAllowed(bottom);
       showTermsDone(!bottom);
@@ -950,6 +954,7 @@
     });
 
     byId('termsDoneBtn').addEventListener('click', function () {
+      termsAcked = true;
       setAckAllowed(true);
       showTermsDone(false);
       showTermsRetry(false);
