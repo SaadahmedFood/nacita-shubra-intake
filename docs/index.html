@@ -1044,7 +1044,7 @@
       if (digits !== odometerEl.value) odometerEl.value = digits;
     });
 
-    serviceEl.addEventListener('change', function () { syncServiceNote(); syncModelField(); });
+    serviceEl.addEventListener('change', function () { syncServiceNote(); clearModel(); syncModelField(); });
     syncServiceNote();
 
     function setAckAllowed(allowed) {
