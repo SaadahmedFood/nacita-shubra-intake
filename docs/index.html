@@ -872,7 +872,32 @@
       renderModelYear();
     }
 
-    function modelValue() { return chosenModel ? modelLabel(chosenModel) : ''; }
+    function resolveTypedModel() {
+      if (chosenModel || !modelInput) return chosenModel;
+      var typed = normSearch(modelInput.value);
+      if (!typed) return null;
+      var hits = [];
+      for (var i = 0; i < modelsRows.length; i++) {
+        var row = modelsRows[i];
+        var label = normSearch(modelLabel(row));
+        var alias = normSearch(row.a);
+        if (typed === label || typed === (normSearch(row.k) + ' ' + normSearch(row.m)) ||
+            (alias && (' ' + alias + ' ').indexOf(' ' + typed + ' ') >= 0)) {
+          hits.push(row);
+        }
+      }
+      if (hits.length === 1) {
+        chosenModel = hits[0];
+        modelInput.value = modelLabel(chosenModel);
+        renderModelYear();
+      }
+      return chosenModel;
+    }
+
+    function modelValue() {
+      resolveTypedModel();
+      return chosenModel ? modelLabel(chosenModel) : '';
+    }
 
     function renderModelList() {
       if (!modelListEl || !modelInput || modelInput.disabled) return;
@@ -900,9 +925,12 @@
           small.textContent = yt;
           btn.appendChild(small);
         }
-        btn.addEventListener('mousedown', (function (r) {
-          return function (ev) { ev.preventDefault(); chooseModel(r); };
-        })(row));
+        (function (r) {
+          function pick(ev) { if (ev && ev.cancelable) ev.preventDefault(); chooseModel(r); }
+          btn.addEventListener('pointerdown', pick);
+          btn.addEventListener('touchstart', pick, { passive: false });
+          btn.addEventListener('click', pick);
+        })(row);
         modelListEl.appendChild(btn);
       }
       modelListEl.hidden = false;
@@ -988,7 +1016,9 @@
           if (first) { ev.preventDefault(); first.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); }
         }
       });
-      modelInput.addEventListener('blur', function () { setTimeout(hideModelList, 180); });
+      modelInput.addEventListener('blur', function () {
+        setTimeout(function () { resolveTypedModel(); hideModelList(); }, 220);
+      });
     }
 
     var termsBtn = document.getElementById('termsBtn');
