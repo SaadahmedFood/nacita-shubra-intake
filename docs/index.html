@@ -594,7 +594,8 @@
         lblCar: 'رقم السيارة', phCar: 'مثال: أ ب ج 123',
         lblOdometer: 'قراءة العداد (كم)', phOdometer: '000000',
         lblModel: 'الموديل', phModel: 'اكتب الماركة أو الموديل',
-        modelNoMatch: 'مفيش موديل بالاسم ده. تقدر تسجل عادي.', modelLoading: 'بنجيب قائمة الموديلات…',
+        modelNoMatch: 'مفيش موديل بالاسم ده. جرّب تكتبه بطريقة تانية.', modelLoading: 'بنجيب قائمة الموديلات…',
+        errModel: 'لازم تختار موديل العربية من القائمة قبل ما تسجل.',
         lblService: 'الخدمة',
         optX: 'أوبر إكس', optC: 'أوبر كومفورت',
         termsRead: 'اقرأ الشروط', termsHide: 'إخفاء الشروط',
@@ -629,7 +630,8 @@
         lblCar: 'Car plate number', phCar: 'e.g. ABC 123',
         lblOdometer: 'Odometer reading (km)', phOdometer: '000000',
         lblModel: 'Car model', phModel: 'Type the make or model',
-        modelNoMatch: 'No model with that name. You can still register.', modelLoading: 'Loading the models…',
+        modelNoMatch: 'No model with that name. Try typing it differently.', modelLoading: 'Loading the models…',
+        errModel: 'Pick the car model from the list before you submit.',
         lblService: 'Service',
         optX: 'UberX', optC: 'Uber Comfort',
         termsRead: 'Read the terms', termsHide: 'Hide the terms',
@@ -1419,6 +1421,11 @@
       if (!name) { showError('errName'); nameEl.focus(); return; }
       if (!phone) { showError('errPhone'); phoneEl.focus(); return; }
       if (!car) { showError('errCar'); carEl.focus(); return; }
+      if (!modelValue()) {
+        showError('errModel');
+        if (modelInput) { modelInput.focus(); renderModelList(); }
+        return;
+      }
       if (!termsCheck.checked) { showError('errCheck'); return; }
 
       openFeeModal({ name: name, phone: phone, car: car, odometer: odometer, service: serviceEl.value, model: modelValue() });
