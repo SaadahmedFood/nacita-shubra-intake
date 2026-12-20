@@ -975,6 +975,20 @@
       document.body.appendChild(script);
     }
 
+    function reconcileModelForService() {
+      if (!chosenModel) return;
+      var label = modelLabel(chosenModel);
+      for (var i = 0; i < modelsRows.length; i++) {
+        if (modelLabel(modelsRows[i]) === label) {
+          chosenModel = modelsRows[i];
+          if (modelInput) modelInput.value = label;
+          renderModelYear();
+          return;
+        }
+      }
+      clearModel();
+    }
+
     function syncModelField() {
       if (!modelInput) return;
       var key = modelServiceKey(serviceEl.value);
@@ -984,20 +998,19 @@
         clearModel();
         return;
       }
-      if (chosenModel) {
-        var stillThere = false;
-        for (var i = 0; i < modelsRows.length; i++) {
-          if (modelsRows[i] === chosenModel) { stillThere = true; break; }
-        }
-        if (!stillThere) clearModel();
-      }
-      if (!modelsCache[key]) {
-        modelsRows = [];
+      function apply() {
+        if (modelServiceKey(serviceEl.value) !== key) return;
+        reconcileModelForService();
         if (modelListEl && !modelListEl.hidden) renderModelList();
       }
-      loadModelsFor(key, function () {
-        if (modelServiceKey(serviceEl.value) === key && modelListEl && !modelListEl.hidden) renderModelList();
-      });
+      if (modelsCache[key]) {
+        modelsRows = modelsCache[key];
+        apply();
+        return;
+      }
+      modelsRows = [];
+      if (modelListEl && !modelListEl.hidden) renderModelList();
+      loadModelsFor(key, apply);
     }
 
     if (modelInput) {
@@ -1074,7 +1087,7 @@
       if (digits !== odometerEl.value) odometerEl.value = digits;
     });
 
-    serviceEl.addEventListener('change', function () { syncServiceNote(); clearModel(); syncModelField(); });
+    serviceEl.addEventListener('change', function () { syncServiceNote(); syncModelField(); });
     syncServiceNote();
 
     function setAckAllowed(allowed) {
