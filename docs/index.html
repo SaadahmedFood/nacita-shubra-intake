@@ -486,6 +486,7 @@
         </div>
         <h2 id="doneTitle" class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">تم تسجيل بياناتك</h2>
         <p id="doneText" class="text-base text-slate-600 dark:text-slate-300 max-w-xs mx-auto leading-relaxed">شكراً لك، وصلتنا البيانات بنجاح.</p>
+        <p id="waitLine" class="text-base font-bold text-nacita-700 dark:text-emerald-300 max-w-xs mx-auto leading-relaxed mt-4" hidden></p>
       </div>
     </div>
 
@@ -629,6 +630,7 @@
         check: 'قرأت الشروط',
         submit: 'إرسال البيانات', sending: 'جارٍ الإرسال…',
         doneTitle: 'تم تسجيل بياناتك', doneText: 'شكراً لك، وصلتنا البيانات بنجاح.',
+        waitLine: 'انت رقم {n} في الانتظار',
         feeTitle: 'إقرار بسداد رسوم الفحص',
         feeP1: 'بالمتابعة، توافق على سداد رسوم خدمة الفحص.',
         feeP2: 'الرسوم مستحقة ولا تُرد، سواء قُبلت السيارة أو رُفضت.',
@@ -669,6 +671,7 @@
         check: 'I have read the terms',
         submit: 'Submit', sending: 'Sending…',
         doneTitle: 'Your details are saved', doneText: 'Thank you, we received your details.',
+        waitLine: 'You are number {n} in the queue',
         feeTitle: 'Inspection fee declaration',
         feeP1: 'By continuing, you agree to pay the inspection service fee.',
         feeP2: 'The fee is due and is not refunded, whether the car is accepted or rejected.',
@@ -813,6 +816,7 @@
     var modelListEl = document.getElementById('modelList');
     var modelYearEl = document.getElementById('modelYear');
     var yearInput = document.getElementById('modelYearInput');
+    var waitLine = document.getElementById('waitLine');
     var MODELS_MAX_RESULTS = 40;
     var modelsRows = [];
     var modelsCache = {};
@@ -1344,7 +1348,20 @@
       feeModal.hidden = true;
     }
 
-    function succeeded() {
+    function showWaiting(payload) {
+      if (!waitLine) return;
+      waitLine.hidden = true;
+      waitLine.textContent = '';
+      var w = payload && payload.waiting;
+      if (!w) return;
+      var n = parseInt(w.position || w.total, 10);
+      if (!n || n < 1) return;
+      waitLine.textContent = t('waitLine').replace('{n}', arNum(n));
+      waitLine.hidden = false;
+    }
+
+    function succeeded(payload) {
+      showWaiting(payload);
       closeFeeModal();
       form.hidden = true;
       doneBox.hidden = false;
@@ -1366,7 +1383,7 @@
       }).then(function (res) {
         return res.json();
       }).then(function (json) {
-        if (json && json.ok) { succeeded(); return true; }
+        if (json && json.ok) { succeeded(json); return true; }
         if (json && (json.reason === 'year_invalid' || json.reason === 'year_below_model')) {
           sending = false;
           closeFeeModal();
@@ -1400,7 +1417,7 @@
           }
           if (!payload) return;
           cleanup();
-          if (payload.ok) { succeeded(); }
+          if (payload.ok) { succeeded(payload); }
         else if (payload.reason === 'closed') { sending = false; closeFeeModal(); showMaintenance(payload.message || 'التسجيل تحت الصيانة حاليًا، جرّب تاني بعد شوية'); }
         else { failed(); }
           resolve(true);
