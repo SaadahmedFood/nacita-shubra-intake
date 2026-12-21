@@ -426,7 +426,7 @@
                 <path d="M5 17h14"/><path d="M6 17V9.5L8 5h8l2 4.5V17"/><circle cx="7.5" cy="19.5" r="1.6"/><circle cx="16.5" cy="19.5" r="1.6"/>
               </svg>
             </div>
-            <input id="modelSearch" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="اكتب الماركة أو الموديل" disabled
+            <input id="modelSearch" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" maxlength="80" placeholder="اكتب الماركة أو الموديل" disabled
               class="w-full ps-11 pe-4 py-3.5 text-base bg-slate-50/80 dark:bg-[#12261b] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 border border-slate-200 dark:border-emerald-800/60 rounded-xl focus:outline-none focus:bg-white dark:focus:bg-[#162e21] focus:border-nacita-500 focus:ring-4 focus:ring-nacita-500/15 transition-all disabled:opacity-60">
             <div id="modelList" hidden style="position:absolute;z-index:40;left:0;right:0;top:calc(100% + 6px);max-height:44vh;overflow:auto;border-radius:14px;background:#fff;border:1px solid #d8e6dd;box-shadow:0 12px 30px rgba(15,23,42,.14);padding:6px"></div>
           </div>
@@ -594,7 +594,7 @@
         lblCar: 'رقم السيارة', phCar: 'مثال: أ ب ج 123',
         lblOdometer: 'قراءة العداد (كم)', phOdometer: '000000',
         lblModel: 'الموديل', phModel: 'اكتب الماركة أو الموديل',
-        modelNoMatch: 'مفيش موديل بالاسم ده. جرّب تكتبه بطريقة تانية.', modelLoading: 'بنجيب قائمة الموديلات…',
+        modelNoMatch: 'مفيش موديل بالاسم ده في القائمة. تقدر تكمل بيه وهنراجعه.', modelLoading: 'بنجيب قائمة الموديلات…',
         errModel: 'لازم تختار موديل العربية من القائمة قبل ما تسجل.',
         lblService: 'الخدمة',
         optX: 'أوبر إكس', optC: 'أوبر كومفورت',
@@ -630,7 +630,7 @@
         lblCar: 'Car plate number', phCar: 'e.g. ABC 123',
         lblOdometer: 'Odometer reading (km)', phOdometer: '000000',
         lblModel: 'Car model', phModel: 'Type the make or model',
-        modelNoMatch: 'No model with that name. Try typing it differently.', modelLoading: 'Loading the models…',
+        modelNoMatch: 'That model is not on the list. You can still continue and we will check it.', modelLoading: 'Loading the models…',
         errModel: 'Pick the car model from the list before you submit.',
         lblService: 'Service',
         optX: 'UberX', optC: 'Uber Comfort',
@@ -898,7 +898,8 @@
 
     function modelValue() {
       resolveTypedModel();
-      return chosenModel ? modelLabel(chosenModel) : '';
+      if (chosenModel) return modelLabel(chosenModel);
+      return modelInput ? modelInput.value.replace(/\s+/g, ' ').trim() : '';
     }
 
     function renderModelList() {
