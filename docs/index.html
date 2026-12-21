@@ -612,7 +612,7 @@
         modelNoMatch: 'مفيش موديل بالاسم ده في القائمة. تقدر تكمل بيه وهنراجعه.', modelLoading: 'بنجيب قائمة الموديلات…',
         errModel: 'لازم تختار موديل العربية من القائمة قبل ما تسجل.',
         lblYear: 'سنة الصنع', phYear: '2017',
-        errYearEmpty: 'اكتب سنة صنع العربية (٤ أرقام).',
+        errYearEmpty: 'سنة الصنع لازم تكون ٤ أرقام.',
         errYearOld: 'العربية لازم تكون موديل ٢٠١٧ أو أحدث.',
         errYearModel: 'الموديل ده مسموح من سنة {y} أو أحدث.',
         lblService: 'الخدمة',
@@ -652,7 +652,7 @@
         modelNoMatch: 'That model is not on the list. You can still continue and we will check it.', modelLoading: 'Loading the models…',
         errModel: 'Pick the car model from the list before you submit.',
         lblYear: 'Model year', phYear: '2017',
-        errYearEmpty: 'Enter the car model year (4 digits).',
+        errYearEmpty: 'The model year must be 4 digits.',
         errYearOld: 'The car must be model year 2017 or newer.',
         errYearModel: 'This model is allowed from {y} or newer.',
         lblService: 'Service',
@@ -758,7 +758,7 @@
 
       setText('lblModel', t('lblModel'));
       setText('lblYear', t('lblYear'));
-      if (yearInput && !chosenModel) yearInput.placeholder = t('phYear');
+      if (yearInput && !chosenModel) yearInput.placeholder = '';
       if (modelInput) modelInput.placeholder = t('phModel');
       renderModelYear();
       if (modelListEl && !modelListEl.hidden) renderModelList();
@@ -813,7 +813,6 @@
     var modelListEl = document.getElementById('modelList');
     var modelYearEl = document.getElementById('modelYear');
     var yearInput = document.getElementById('modelYearInput');
-    var MIN_CAR_YEAR = 2017;
     var MODELS_MAX_RESULTS = 40;
     var modelsRows = [];
     var modelsCache = {};
@@ -845,15 +844,20 @@
 
     function modelLabel(row) { return row.k + ' ' + row.m; }
 
+    function serviceFloorYear() {
+      return modelServiceKey(serviceEl.value) === 'comfort' ? 0 : 2000;
+    }
+
     function effectiveMinYear(row) {
       var y = parseInt(String((row && row.y) || '').replace(/[^0-9]/g, ''), 10);
-      if (!y) y = MIN_CAR_YEAR;
-      return Math.max(MIN_CAR_YEAR, y);
+      if (!y) y = serviceFloorYear();
+      return Math.max(serviceFloorYear(), y);
     }
 
     function modelYearText(row) {
       if (!row) return '';
       var y = effectiveMinYear(row);
+      if (y <= serviceFloorYear()) return '';
       return LANG === 'ar' ? ('من سنة ' + arNum(y)) : ('From ' + y);
     }
 
@@ -866,7 +870,10 @@
       var txt = chosenModel ? modelYearText(chosenModel) : '';
       modelYearEl.textContent = txt;
       modelYearEl.hidden = !txt;
-      if (yearInput) yearInput.placeholder = chosenModel ? String(effectiveMinYear(chosenModel)) : t('phYear');
+      if (yearInput) {
+        var ph = chosenModel ? effectiveMinYear(chosenModel) : 0;
+        yearInput.placeholder = (ph && ph > serviceFloorYear()) ? String(ph) : '';
+      }
     }
 
     function hideModelList() {
@@ -1360,12 +1367,11 @@
         return res.json();
       }).then(function (json) {
         if (json && json.ok) { succeeded(); return true; }
-        if (json && (json.reason === 'year_missing' || json.reason === 'year_too_old' || json.reason === 'year_below_model')) {
+        if (json && (json.reason === 'year_invalid' || json.reason === 'year_below_model')) {
           sending = false;
           closeFeeModal();
-          if (json.reason === 'year_missing') { showError('errYearEmpty'); }
-          else if (json.reason === 'year_below_model' && json.minYear) { showErrorText(t('errYearModel').replace('{y}', arNum(json.minYear))); }
-          else { showError('errYearOld'); }
+          if (json.reason === 'year_below_model' && json.minYear) { showErrorText(t('errYearModel').replace('{y}', arNum(json.minYear))); }
+          else { showError('errYearEmpty'); }
           return true;
         }
         if (json && json.reason === 'closed') {
@@ -1484,19 +1490,16 @@
       if (!name) { showError('errName'); nameEl.focus(); return; }
       if (!phone) { showError('errPhone'); phoneEl.focus(); return; }
       if (!car) { showError('errCar'); carEl.focus(); return; }
-      if (!modelValue()) {
-        showError('errModel');
-        if (modelInput) { modelInput.focus(); renderModelList(); }
-        return;
-      }
+      modelValue();
       var yv = yearValue();
-      if (yv.length !== 4) { showError('errYearEmpty'); if (yearInput) yearInput.focus(); return; }
-      var yn = parseInt(yv, 10);
-      if (yn < MIN_CAR_YEAR) { showError('errYearOld'); if (yearInput) yearInput.focus(); return; }
-      if (chosenModel && yn < effectiveMinYear(chosenModel)) {
-        showErrorText(t('errYearModel').replace('{y}', arNum(effectiveMinYear(chosenModel))));
-        if (yearInput) yearInput.focus();
-        return;
+      if (yv && yv.length !== 4) { showError('errYearEmpty'); if (yearInput) yearInput.focus(); return; }
+      if (yv && chosenModel) {
+        var mn = effectiveMinYear(chosenModel);
+        if (mn > serviceFloorYear() && parseInt(yv, 10) < mn) {
+          showErrorText(t('errYearModel').replace('{y}', arNum(mn)));
+          if (yearInput) yearInput.focus();
+          return;
+        }
       }
       if (!termsCheck.checked) { showError('errCheck'); return; }
 
